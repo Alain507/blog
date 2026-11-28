@@ -1,0 +1,62 @@
+---
+layout: default
+title: Inicio
+---
+{% assign meses = "ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic" | split: "," %}
+
+<section class="portada">
+  <h1>{{ site.title }}</h1>
+  <p>{{ site.subtitulo }}</p>
+</section>
+
+<div class="filtros" role="group" aria-label="Filtrar por tema">
+  <button class="filtro activo" data-tema="todos">Todo</button>
+  {% for t in site.temas %}
+  <button class="filtro" data-tema="{{ t.id }}" style="--c: {{ t.color }}">{{ t.icono }} {{ t.nombre }}</button>
+  {% endfor %}
+</div>
+
+<ul class="lista">
+  {% for post in site.posts %}
+  {% assign t = site.temas | where: "id", post.tema | first %}
+  {% assign m = post.date | date: "%-m" | minus: 1 %}
+  {% assign minutos = post.content | number_of_words | divided_by: site.ppm | plus: 1 %}
+  <li class="tarjeta" data-tema="{{ post.tema }}">
+    <a href="{{ post.url | relative_url }}">
+      <div class="tarjeta-meta">
+        {% if t %}<span class="chip" style="--c: {{ t.color }}">{{ t.icono }} {{ t.nombre }}</span>{% endif %}
+        <span class="tenue">{{ post.date | date: "%-d" }} {{ meses[m] }} {{ post.date | date: "%Y" }} · {{ minutos }} min</span>
+      </div>
+      <h2>{{ post.title }}</h2>
+      <p>{% if post.resumen %}{{ post.resumen }}{% else %}{{ post.excerpt | strip_html | truncatewords: 30 }}{% endif %}</p>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+<p class="vacio tenue" hidden>Todavía no hay entradas en este tema.</p>
+
+<script>
+  (function () {
+    var botones = document.querySelectorAll('.filtro');
+    var tarjetas = document.querySelectorAll('.tarjeta');
+    var vacio = document.querySelector('.vacio');
+    function filtrar(tema) {
+      var visibles = 0;
+      botones.forEach(function (b) { b.classList.toggle('activo', b.dataset.tema === tema); });
+      tarjetas.forEach(function (c) {
+        var ok = tema === 'todos' || c.dataset.tema === tema;
+        c.hidden = !ok;
+        if (ok) visibles++;
+      });
+      vacio.hidden = visibles > 0;
+    }
+    botones.forEach(function (b) {
+      b.addEventListener('click', function () {
+        filtrar(b.dataset.tema);
+        history.replaceState(null, '', b.dataset.tema === 'todos' ? location.pathname : '?tema=' + b.dataset.tema);
+      });
+    });
+    var inicial = new URLSearchParams(location.search).get('tema');
+    if (inicial) filtrar(inicial);
+  })();
+</script>

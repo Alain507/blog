@@ -1,0 +1,53 @@
+# ============================================
+#  Configuración del blog — cambia lo que quieras aquí
+# ============================================
+title: "Entre Leyes y Código"
+subtitulo: "Pensamientos y experiencias de Alain Guerra sobre ciberseguridad, derecho, fe y la vida."
+author: "Alain Antonio Guerra Gonzalez"
+lang: es
+
+# Si el repositorio se llama "blog", deja esto así.
+# Si lo llamas distinto, pon "/nombre-del-repo".
+baseurl: "/blog"
+url: "https://alain507.github.io"
+
+permalink: /:year/:month/:title/
+timezone: America/Panama
+
+# Palabras por minuto para calcular el tiempo de lectura
+ppm: 200
+
+# Categorías del blog. Para agregar una, copia un bloque.
+temas:
+  - id: ciberseguridad
+    nombre: Ciberseguridad
+    icono: "🔐"
+    color: "#1f6feb"
+  - id: derecho
+    nombre: Derecho
+    icono: "⚖️"
+    color: "#8a5a00"
+  - id: fe
+    nombre: Fe
+    icono: "⛪"
+    color: "#7b3fa0"
+  - id: experiencias
+    nombre: Experiencias
+    icono: "🌱"
+    color: "#1a7f37"
+
+enlaces:
+  - nombre: Mi sitio de abogado
+    url: https://alain507.github.io/abogado/
+  - nombre: Kaizen Lab
+    url: https://www.instagram.com/kaizen_lab_cibersecurity/
+  - nombre: GitHub
+    url: https://github.com/Alain507
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+
+exclude:
+  - README.md
+  - PLANTILLA-ENTRADA.md

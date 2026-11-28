@@ -1,0 +1,26 @@
+---
+layout: default
+---
+{% assign t = site.temas | where: "id", page.tema | first %}
+{% assign palabras = content | number_of_words %}
+{% assign minutos = palabras | divided_by: site.ppm | plus: 1 %}
+{% assign meses = "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre" | split: "," %}
+{% assign m = page.date | date: "%-m" | minus: 1 %}
+
+<article class="entrada">
+  <header class="entrada-cabecera">
+    {% if t %}<a class="chip" style="--c: {{ t.color }}" href="{{ '/' | relative_url }}?tema={{ t.id }}">{{ t.icono }} {{ t.nombre }}</a>{% endif %}
+    <h1>{{ page.title }}</h1>
+    {% if page.resumen %}<p class="bajada">{{ page.resumen }}</p>{% endif %}
+    <p class="meta">{{ page.date | date: "%-d" }} de {{ meses[m] }} de {{ page.date | date: "%Y" }} · {{ minutos }} min de lectura</p>
+  </header>
+
+  <div class="contenido">
+    {{ content }}
+  </div>
+
+  <footer class="entrada-pie">
+    {% if page.previous %}<a href="{{ page.previous.url | relative_url }}">← {{ page.previous.title }}</a>{% else %}<span></span>{% endif %}
+    {% if page.next %}<a href="{{ page.next.url | relative_url }}">{{ page.next.title }} →</a>{% endif %}
+  </footer>
+</article>
