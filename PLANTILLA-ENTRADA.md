@@ -1,7 +1,6 @@
 ---
 layout: post
 title: "Título de tu entrada"
-tema: ciberseguridad
 resumen: "Una frase que resuma de qué trata (aparece en la portada)."
 ---
 
@@ -11,8 +10,7 @@ CÓMO USAR ESTA PLANTILLA
 2. Nómbralo así:  AAAA-MM-DD-titulo-corto.md
    Ejemplo:       2026-12-01-mi-primera-audiencia.md
 3. Copia todo este contenido y cámbialo.
-4. En "tema" usa uno de estos: ciberseguridad, derecho, fe, experiencias
-5. Guarda (Commit changes) y en 1–2 minutos aparece publicado.
+4. Guarda (Commit changes) y en 1–2 minutos aparece publicado.
 Puedes borrar este comentario.
 -->
 

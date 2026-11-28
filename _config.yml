@@ -2,7 +2,7 @@
 #  Configuración del blog — cambia lo que quieras aquí
 # ============================================
 title: "Abogado-Hacker and Human"
-subtitulo: "Pensamientos y experiencias de Alain Guerra sobre ciberseguridad, derecho, fe y la vida."
+subtitulo: "Mis pensamientos, cuestionamientos, debilidades y sinceros deseos."
 author: "Alain Antonio Guerra Gonzalez"
 lang: es
 
@@ -17,24 +17,6 @@ timezone: America/Panama
 # Palabras por minuto para calcular el tiempo de lectura
 ppm: 200
 
-# Categorías del blog. Para agregar una, copia un bloque.
-temas:
-  - id: ciberseguridad
-    nombre: Ciberseguridad
-    icono: "🔐"
-    color: "#1f6feb"
-  - id: derecho
-    nombre: Derecho
-    icono: "⚖️"
-    color: "#8a5a00"
-  - id: fe
-    nombre: Fe
-    icono: "⛪"
-    color: "#7b3fa0"
-  - id: experiencias
-    nombre: Experiencias
-    icono: "🌱"
-    color: "#1a7f37"
 
 enlaces:
   - nombre: Mi sitio de abogado

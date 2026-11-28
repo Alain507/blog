@@ -1,7 +1,6 @@
 ---
 layout: post
 title: "Por qué empiezo este blog"
-tema: experiencias
 resumen: "Un refugio alejado de la IA, del pensamiento automático y de las presiones del día a día."
 ---
 
