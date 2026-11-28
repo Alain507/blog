@@ -1,4 +1,4 @@
-# Entre Leyes y Código
+# Abogado-Hacker and Human
 
 Blog personal de Alain Guerra. Publicado con GitHub Pages en https://alain507.github.io/blog/
 
