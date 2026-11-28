@@ -82,3 +82,8 @@ nav a:hover { color: var(--dorado); }
 /* Pie */
 .pie { border-top: 1px solid var(--borde); margin-top: 60px; padding: 28px 0; font-size: .88rem; }
 .pie p { margin: 4px 0; }
+
+/* Botón nuevo post (solo visible para el autor) */
+.btn-nuevo { background: var(--rojo); color: #fff !important; padding: 5px 12px; border-radius: 6px; font-weight: 600; }
+.btn-nuevo:hover { background: #d12a35; }
+[hidden] { display: none !important; }

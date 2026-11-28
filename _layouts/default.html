@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if page.privada %}<meta name="robots" content="noindex, nofollow">{% endif %}
   {% seo %}
   {% feed_meta %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +19,7 @@
         <a href="{{ '/' | relative_url }}">Entradas</a>
         <a href="{{ '/sobre-mi/' | relative_url }}">Sobre mí</a>
         <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+        <a id="btn-nuevo" class="btn-nuevo" href="{{ '/admin/' | relative_url }}" hidden>+ Nuevo post</a>
       </nav>
     </div>
   </header>
@@ -34,5 +36,8 @@
       <p class="tenue">© {{ site.time | date: "%Y" }} {{ site.author }}. Las opiniones aquí son personales.</p>
     </div>
   </footer>
+  <script>
+    try { if (localStorage.getItem('blog_llave')) document.getElementById('btn-nuevo').hidden = false; } catch (e) {}
+  </script>
 </body>
 </html>

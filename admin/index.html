@@ -1,0 +1,346 @@
+---
+layout: default
+title: Nuevo post
+privada: true
+sitemap: false
+permalink: /admin/
+---
+<style>
+  .panel { padding: 40px 0 20px; }
+  .panel h1 { font-family: "Fraunces", Georgia, serif; color: var(--dorado); margin: 0 0 6px; font-size: 2rem; }
+  .panel .ayuda { color: var(--tenue); font-size: .92rem; margin: 0 0 24px; }
+  .campo { display: block; margin: 0 0 18px; }
+  .campo span { display: block; font-size: .85rem; color: var(--dorado); font-weight: 600; margin-bottom: 6px; }
+  .campo input, .campo textarea {
+    width: 100%; font: inherit; color: var(--texto); background: var(--negro-2);
+    border: 1px solid var(--borde); border-radius: 8px; padding: 12px 14px;
+  }
+  .campo input:focus, .campo textarea:focus { outline: none; border-color: var(--dorado); }
+  .campo textarea { min-height: 360px; line-height: 1.7; resize: vertical; }
+  .barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 10px; }
+  .boton {
+    font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 10px 18px;
+    border: 1px solid var(--dorado); background: transparent; color: var(--dorado);
+  }
+  .boton:hover { background: rgba(212, 175, 55, .1); }
+  .boton.principal { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+  .boton.principal:hover { background: #d12a35; }
+  .boton:disabled { opacity: .5; cursor: wait; }
+  .chico { font-size: .85rem; padding: 7px 12px; }
+  .estado { margin: 16px 0; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--borde); background: var(--negro-2); }
+  .estado.ok { border-color: var(--dorado); }
+  .estado.error { border-color: var(--rojo); color: #ff9a9f; }
+  .fotos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .fotos figure { margin: 0; width: 84px; text-align: center; font-size: .7rem; color: var(--tenue); }
+  .fotos img { width: 84px; height: 84px; object-fit: cover; border-radius: 6px; border: 1px solid var(--borde); }
+  .pie-panel { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+  .enlace-texto { background: none; border: 0; color: var(--tenue); text-decoration: underline; cursor: pointer; font: inherit; font-size: .85rem; padding: 0; }
+  .pasos { color: var(--tenue); font-size: .92rem; padding-left: 20px; }
+  .pasos li { margin-bottom: 6px; }
+</style>
+
+<section class="panel">
+
+  <!-- ===== Pantalla 1: entrar con la llave ===== -->
+  <div id="vista-llave" hidden>
+    <h1>Área del autor</h1>
+    <p class="ayuda">Esta página solo funciona con la llave privada de GitHub del autor. Los visitantes pueden leer el blog, pero no publicar.</p>
+    <label class="campo">
+      <span>Llave de acceso (token de GitHub)</span>
+      <input id="llave" type="password" autocomplete="off" placeholder="github_pat_...">
+    </label>
+    <div class="barra">
+      <button class="boton principal" id="btn-entrar">Entrar</button>
+    </div>
+    <div id="estado-llave"></div>
+    <details>
+      <summary class="tenue" style="cursor:pointer">¿Cómo obtengo la llave?</summary>
+      <ol class="pasos">
+        <li>Entra a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+        <li>Nombre: <em>Blog</em>. Expiración: la más larga disponible.</li>
+        <li>Repository access: <strong>Only select repositories</strong> → <strong>Alain507/blog</strong>.</li>
+        <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong>.</li>
+        <li>Generate token, cópialo y pégalo aquí. Se guarda solo en este dispositivo.</li>
+      </ol>
+    </details>
+  </div>
+
+  <!-- ===== Pantalla 2: escribir ===== -->
+  <div id="vista-editor" hidden>
+    <h1>Nuevo post</h1>
+    <p class="ayuda">Escribe tranquilo. Lo que escribes se guarda solo en este dispositivo hasta que publiques.</p>
+
+    <label class="campo">
+      <span>Título</span>
+      <input id="titulo" type="text" maxlength="140" placeholder="El título de tu entrada">
+    </label>
+
+    <label class="campo">
+      <span>Resumen (opcional, aparece en la portada)</span>
+      <input id="resumen" type="text" maxlength="220" placeholder="Una frase corta">
+    </label>
+
+    <div class="barra">
+      <button class="boton chico" id="btn-foto" type="button">📷 Agregar imagen</button>
+      <button class="boton chico" id="btn-subtitulo" type="button">Subtítulo</button>
+      <button class="boton chico" id="btn-negrita" type="button"><strong>N</strong></button>
+      <button class="boton chico" id="btn-cita" type="button">“ Cita</button>
+      <input id="archivo" type="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="fotos" id="fotos"></div>
+
+    <label class="campo">
+      <span>Tu texto</span>
+      <textarea id="texto" placeholder="Escribe aquí lo que piensas..."></textarea>
+    </label>
+
+    <div id="estado"></div>
+
+    <div class="pie-panel">
+      <button class="boton principal" id="btn-publicar">Publicar</button>
+      <div>
+        <button class="enlace-texto" id="btn-borrar" type="button">Borrar borrador</button> ·
+        <button class="enlace-texto" id="btn-salir" type="button">Cerrar sesión en este dispositivo</button>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+{% raw %}
+<script>
+(function () {
+  var REPO = 'Alain507/blog';
+  var RAMA = 'main';
+  var BASE = '/blog';
+  var API = 'https://api.github.com/repos/' + REPO;
+  var CLAVE_LLAVE = 'blog_llave';
+  var CLAVE_BORRADOR = 'blog_borrador';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var imagenes = []; // { ruta, base64, vista }
+
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function quitar(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function mostrar(vista) {
+    $('vista-llave').hidden = vista !== 'llave';
+    $('vista-editor').hidden = vista !== 'editor';
+  }
+  function aviso(id, texto, tipo) {
+    $(id).innerHTML = texto ? '<div class="estado ' + (tipo || '') + '">' + texto + '</div>' : '';
+  }
+
+  async function gh(metodo, ruta, cuerpo) {
+    var r = await fetch(API + ruta, {
+      method: metodo,
+      headers: {
+        'Authorization': 'Bearer ' + leer(CLAVE_LLAVE),
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined
+    });
+    if (!r.ok) {
+      var detalle = '';
+      try { detalle = (await r.json()).message; } catch (e) {}
+      var err = new Error(detalle || ('Error ' + r.status));
+      err.status = r.status;
+      throw err;
+    }
+    return r.json();
+  }
+
+  async function verificarLlave() {
+    var repo = await gh('GET', '');
+    if (!repo.permissions || !repo.permissions.push) throw new Error('La llave no tiene permiso de escritura en el blog.');
+  }
+
+  /* ---------- Entrar ---------- */
+  $('btn-entrar').addEventListener('click', async function () {
+    var valor = $('llave').value.trim();
+    if (!valor) return aviso('estado-llave', 'Pega tu llave primero.', 'error');
+    guardar(CLAVE_LLAVE, valor);
+    aviso('estado-llave', 'Verificando…');
+    try {
+      await verificarLlave();
+      $('llave').value = '';
+      aviso('estado-llave', '');
+      iniciarEditor();
+    } catch (e) {
+      quitar(CLAVE_LLAVE);
+      aviso('estado-llave', 'No se pudo entrar: ' + e.message, 'error');
+    }
+  });
+
+  $('btn-salir').addEventListener('click', function () {
+    if (!confirmarAccion('¿Cerrar sesión en este dispositivo? Tendrás que pegar la llave otra vez.')) return;
+    quitar(CLAVE_LLAVE);
+    location.href = BASE + '/';
+  });
+
+  function confirmarAccion(t) { return window.confirm(t); }
+
+  /* ---------- Borrador ---------- */
+  function guardarBorrador() {
+    guardar(CLAVE_BORRADOR, JSON.stringify({
+      titulo: $('titulo').value, resumen: $('resumen').value, texto: $('texto').value
+    }));
+  }
+  function cargarBorrador() {
+    try {
+      var b = JSON.parse(leer(CLAVE_BORRADOR) || '{}');
+      $('titulo').value = b.titulo || '';
+      $('resumen').value = b.resumen || '';
+      $('texto').value = b.texto || '';
+    } catch (e) {}
+  }
+  ['titulo', 'resumen', 'texto'].forEach(function (id) { $(id).addEventListener('input', guardarBorrador); });
+  $('btn-borrar').addEventListener('click', function () {
+    if (!confirmarAccion('¿Borrar todo lo escrito en este borrador?')) return;
+    quitar(CLAVE_BORRADOR);
+    imagenes = [];
+    $('fotos').innerHTML = '';
+    cargarBorrador();
+  });
+
+  /* ---------- Formato ---------- */
+  function insertar(antes, despues, relleno) {
+    var t = $('texto'), i = t.selectionStart, f = t.selectionEnd;
+    var sel = t.value.slice(i, f) || relleno || '';
+    t.value = t.value.slice(0, i) + antes + sel + (despues || '') + t.value.slice(f);
+    t.focus();
+    t.selectionStart = i + antes.length;
+    t.selectionEnd = i + antes.length + sel.length;
+    guardarBorrador();
+  }
+  $('btn-subtitulo').addEventListener('click', function () { insertar('\n\n## ', '\n\n', 'Subtítulo'); });
+  $('btn-negrita').addEventListener('click', function () { insertar('**', '**', 'texto'); });
+  $('btn-cita').addEventListener('click', function () { insertar('\n\n> ', '\n\n', 'Una cita'); });
+
+  /* ---------- Imágenes ---------- */
+  function slug(s) {
+    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'entrada';
+  }
+  function dos(n) { return (n < 10 ? '0' : '') + n; }
+
+  function reducir(archivo) {
+    return new Promise(function (ok, mal) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight;
+        if (w > max || h > max) { var k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(img.src);
+        ok(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = function () { mal(new Error('No se pudo leer la imagen ' + archivo.name)); };
+      img.src = URL.createObjectURL(archivo);
+    });
+  }
+
+  $('btn-foto').addEventListener('click', function () { $('archivo').click(); });
+  $('archivo').addEventListener('change', async function (ev) {
+    var archivos = Array.prototype.slice.call(ev.target.files || []);
+    ev.target.value = '';
+    for (var n = 0; n < archivos.length; n++) {
+      try {
+        var dataUrl = await reducir(archivos[n]);
+        var d = new Date();
+        var nombre = d.getFullYear() + dos(d.getMonth() + 1) + dos(d.getDate()) + '-' + Date.now().toString(36) + '-' +
+          slug(archivos[n].name.replace(/\.[^.]+$/, '')) + '.jpg';
+        var ruta = 'assets/img/' + d.getFullYear() + '/' + nombre;
+        imagenes.push({ ruta: ruta, base64: dataUrl.split(',')[1] });
+        var fig = document.createElement('figure');
+        fig.innerHTML = '<img alt=""><figcaption>lista</figcaption>';
+        fig.querySelector('img').src = dataUrl;
+        $('fotos').appendChild(fig);
+        insertar('\n\n![](' + BASE + '/' + ruta + ')\n\n', '', '');
+      } catch (e) {
+        aviso('estado', e.message, 'error');
+      }
+    }
+  });
+
+  /* ---------- Publicar (un solo commit con texto + imágenes) ---------- */
+  function utf8ABase64(s) {
+    var bytes = new TextEncoder().encode(s), bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function comillas(s) { return '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
+
+  $('btn-publicar').addEventListener('click', async function () {
+    var titulo = $('titulo').value.trim();
+    var resumen = $('resumen').value.trim();
+    var texto = $('texto').value.trim();
+    if (!titulo) return aviso('estado', 'Ponle un título a tu entrada.', 'error');
+    if (!texto) return aviso('estado', 'Escribe algo antes de publicar.', 'error');
+
+    var d = new Date();
+    var fecha = d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate());
+    var hora = dos(d.getHours()) + ':' + dos(d.getMinutes()) + ':' + dos(d.getSeconds());
+    var off = -d.getTimezoneOffset(), signo = off >= 0 ? '+' : '-'; off = Math.abs(off);
+    var zona = signo + dos(Math.floor(off / 60)) + dos(off % 60);
+    var nombre = slug(titulo);
+    var rutaPost = '_posts/' + fecha + '-' + nombre + '.md';
+
+    var md = '---\nlayout: post\ntitle: ' + comillas(titulo) + '\n' +
+      (resumen ? 'resumen: ' + comillas(resumen) + '\n' : '') +
+      'date: ' + fecha + ' ' + hora + ' ' + zona + '\n---\n\n' + texto + '\n';
+
+    var usadas = imagenes.filter(function (im) { return texto.indexOf(im.ruta) !== -1; });
+
+    $('btn-publicar').disabled = true;
+    aviso('estado', 'Publicando…');
+    try {
+      var ref = await gh('GET', '/git/ref/heads/' + RAMA);
+      var base = await gh('GET', '/git/commits/' + ref.object.sha);
+
+      var arbol = [];
+      for (var i = 0; i < usadas.length; i++) {
+        aviso('estado', 'Subiendo imagen ' + (i + 1) + ' de ' + usadas.length + '…');
+        var b = await gh('POST', '/git/blobs', { content: usadas[i].base64, encoding: 'base64' });
+        arbol.push({ path: usadas[i].ruta, mode: '100644', type: 'blob', sha: b.sha });
+      }
+      aviso('estado', 'Guardando la entrada…');
+      var bp = await gh('POST', '/git/blobs', { content: utf8ABase64(md), encoding: 'base64' });
+      arbol.push({ path: rutaPost, mode: '100644', type: 'blob', sha: bp.sha });
+
+      var nuevoArbol = await gh('POST', '/git/trees', { base_tree: base.tree.sha, tree: arbol });
+      var commit = await gh('POST', '/git/commits', {
+        message: 'Nuevo post: ' + titulo, tree: nuevoArbol.sha, parents: [ref.object.sha]
+      });
+      await gh('PATCH', '/git/refs/heads/' + RAMA, { sha: commit.sha });
+
+      var url = BASE + '/' + fecha.slice(0, 4) + '/' + fecha.slice(5, 7) + '/' + nombre + '/';
+      quitar(CLAVE_BORRADOR);
+      imagenes = [];
+      $('fotos').innerHTML = '';
+      $('titulo').value = ''; $('resumen').value = ''; $('texto').value = '';
+      aviso('estado', '✅ ¡Publicado! Tu entrada aparecerá en 1–2 minutos en <a href="' + url + '">' + location.origin + url + '</a>', 'ok');
+    } catch (e) {
+      if (e.status === 401) {
+        quitar(CLAVE_LLAVE);
+        aviso('estado', 'Tu llave venció o no es válida. Tu texto sigue guardado; recarga la página y entra con una llave nueva.', 'error');
+      } else {
+        aviso('estado', 'No se pudo publicar: ' + e.message + '. Tu texto sigue guardado aquí.', 'error');
+      }
+    } finally {
+      $('btn-publicar').disabled = false;
+    }
+  });
+
+  function iniciarEditor() {
+    cargarBorrador();
+    mostrar('editor');
+    var b = $('btn-nuevo'); if (b) b.hidden = false;
+  }
+
+  if (leer(CLAVE_LLAVE)) iniciarEditor(); else mostrar('llave');
+})();
+</script>
+{% endraw %}
